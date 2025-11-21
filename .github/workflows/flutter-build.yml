@@ -1,1 +1,43 @@
+name: Build Flutter APK & AAB
 
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.0"
+
+      - name: Flutter Pub Get
+        run: flutter pub get
+
+      - name: Enable Flutter Android
+        run: flutter config --enable-android
+
+      - name: Build APK (Release)
+        run: flutter build apk --release
+
+      - name: Build AAB (Release)
+        run: flutter build appbundle --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: MrB-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v3
+        with:
+          name: MrB-AAB
+          path: build/app/outputs/bundle/release/app-release.aab
